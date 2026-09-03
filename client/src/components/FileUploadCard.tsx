@@ -5,8 +5,6 @@ import { formatFileSize } from '../utils/formatters';
 interface FileUploadCardProps {
   title: string;
   subtitle: string;
-  badge: string;
-  badgeColor: string;
   file: File | null;
   onFileSelect: (file: File) => void;
   onFileRemove: () => void;
@@ -16,8 +14,6 @@ interface FileUploadCardProps {
 export const FileUploadCard: React.FC<FileUploadCardProps> = ({
   title,
   subtitle,
-  badge,
-  badgeColor,
   file,
   onFileSelect,
   onFileRemove,
@@ -46,7 +42,7 @@ export const FileUploadCard: React.FC<FileUploadCardProps> = ({
     if (droppedFiles && droppedFiles.length > 0) {
       const selected = droppedFiles[0];
       if (!selected.name.toLowerCase().endsWith('.csv')) {
-        setErrorMsg('Please upload a valid .csv file.');
+        setErrorMsg('Please upload a valid CSV file.');
         return;
       }
       onFileSelect(selected);
@@ -58,7 +54,7 @@ export const FileUploadCard: React.FC<FileUploadCardProps> = ({
     if (e.target.files && e.target.files.length > 0) {
       const selected = e.target.files[0];
       if (!selected.name.toLowerCase().endsWith('.csv')) {
-        setErrorMsg('Please upload a valid .csv file.');
+        setErrorMsg('Please upload a valid CSV file.');
         return;
       }
       onFileSelect(selected);
@@ -67,12 +63,12 @@ export const FileUploadCard: React.FC<FileUploadCardProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl border transition-all duration-200 ${
+      className={`rounded-lg border transition-colors bg-[#181B21] ${
         file
-          ? 'bg-slate-800/80 border-emerald-500/40 shadow-lg shadow-emerald-950/20'
+          ? 'border-[#3B4252]'
           : isDragging
-          ? 'bg-slate-800/90 border-emerald-400 ring-2 ring-emerald-500/20'
-          : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+          ? 'border-gray-300 bg-[#1E2229]'
+          : 'border-[#2A2F38] hover:border-[#3B4252]'
       }`}
     >
       <input
@@ -83,41 +79,34 @@ export const FileUploadCard: React.FC<FileUploadCardProps> = ({
         onChange={handleInputChange}
       />
 
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400">
-              {icon}
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-slate-100">{title}</h3>
-              <p className="text-xs text-slate-400">{subtitle}</p>
-            </div>
+      <div className="p-5">
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="w-8 h-8 rounded bg-[#1E2229] border border-[#2A2F38] flex items-center justify-center text-gray-300">
+            {icon}
           </div>
-          <span className={`text-xs px-2.5 py-1 rounded-full font-medium border ${badgeColor}`}>
-            {badge}
-          </span>
+          <div>
+            <h3 className="text-xs font-semibold text-[#F3F4F6]">{title}</h3>
+            <p className="text-[11px] text-gray-400">{subtitle}</p>
+          </div>
         </div>
 
         {file ? (
-          <div className="rounded-xl bg-slate-950/60 border border-slate-800 p-4 flex items-center justify-between">
-            <div className="flex items-center gap-3 overflow-hidden">
-              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 flex-shrink-0">
-                <FileText className="w-5 h-5" />
-              </div>
+          <div className="rounded bg-[#111318] border border-[#2A2F38] p-3 flex items-center justify-between">
+            <div className="flex items-center gap-2.5 overflow-hidden">
+              <FileText className="w-4 h-4 text-gray-400 flex-shrink-0" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <p className="text-sm font-medium text-slate-200 truncate">{file.name}</p>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                  <p className="text-xs font-medium text-[#F3F4F6] truncate">{file.name}</p>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
                 </div>
-                <p className="text-xs text-slate-400 font-mono">{formatFileSize(file.size)}</p>
+                <p className="text-[11px] text-gray-400 font-mono">{formatFileSize(file.size)}</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={onFileRemove}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors ml-2 flex-shrink-0"
+              className="p-1 rounded text-gray-400 hover:text-rose-400 hover:bg-[#1E2229] transition-colors ml-2 flex-shrink-0"
               title="Remove file"
             >
               <X className="w-4 h-4" />
@@ -129,23 +118,23 @@ export const FileUploadCard: React.FC<FileUploadCardProps> = ({
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all duration-150 ${
+            className={`border border-dashed rounded p-6 text-center cursor-pointer transition-colors ${
               isDragging
-                ? 'border-emerald-400 bg-emerald-500/5'
-                : 'border-slate-700/80 hover:border-slate-600 hover:bg-slate-800/40'
+                ? 'border-gray-400 bg-[#1E2229]'
+                : 'border-[#2A2F38] hover:border-gray-500 hover:bg-[#1E2229]/40'
             }`}
           >
-            <UploadCloud className="w-9 h-9 mx-auto mb-2 text-slate-400 group-hover:text-emerald-400" />
-            <p className="text-sm font-medium text-slate-200 mb-1">
-              Drag and drop your CSV here, or <span className="text-emerald-400 underline">browse</span>
+            <UploadCloud className="w-5 h-5 mx-auto mb-1.5 text-gray-400" />
+            <p className="text-xs text-gray-300 mb-0.5">
+              Drag and drop CSV here, or <span className="text-white underline font-medium">browse</span>
             </p>
-            <p className="text-xs text-slate-500">Supports .csv (Max 10MB)</p>
+            <p className="text-[11px] text-gray-400">CSV format up to 10MB</p>
           </div>
         )}
 
         {errorMsg && (
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-rose-400 bg-rose-500/10 p-2.5 rounded-lg border border-rose-500/20">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className="mt-2.5 flex items-center gap-1.5 text-xs text-rose-400 bg-rose-950/30 p-2 rounded border border-rose-800/40">
+            <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}

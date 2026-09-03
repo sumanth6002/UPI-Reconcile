@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Eye, ShieldAlert, Check, HelpCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, HelpCircle } from 'lucide-react';
 import { ReconciliationItem } from '../types/reconciliation';
 import { formatCurrency, getStatusBadgeConfig } from '../utils/formatters';
 
@@ -24,35 +24,35 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({ items, onSelectRow }
 
   if (items.length === 0) {
     return (
-      <div className="bg-slate-900/60 rounded-2xl border border-slate-800 p-12 text-center">
-        <HelpCircle className="w-10 h-10 text-slate-500 mx-auto mb-3" />
-        <h3 className="text-base font-semibold text-slate-200 mb-1">No Transactions Found</h3>
-        <p className="text-xs text-slate-400">
-          Try adjusting your search terms or filter criteria.
+      <div className="bg-[#181B21] rounded-lg border border-[#2A2F38] p-12 text-center">
+        <HelpCircle className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+        <h3 className="text-sm font-semibold text-[#F3F4F6] mb-1">No Matching Records Found</h3>
+        <p className="text-xs text-gray-400">
+          Try adjusting your search terms or status filters.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="bg-slate-900/70 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+    <div className="bg-[#181B21] rounded-lg border border-[#2A2F38] overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-950/80 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800 select-none">
+          <thead className="bg-[#111318] text-gray-400 uppercase tracking-wider font-semibold border-b border-[#2A2F38] select-none">
             <tr>
-              <th className="py-3.5 px-4">Status</th>
-              <th className="py-3.5 px-4">Bank Tx ID</th>
-              <th className="py-3.5 px-4">Internal Tx ID</th>
-              <th className="py-3.5 px-4">Bank Amt</th>
-              <th className="py-3.5 px-4">Internal Amt</th>
-              <th className="py-3.5 px-4">Date</th>
-              <th className="py-3.5 px-4">Reference</th>
-              <th className="py-3.5 px-4">Confidence</th>
-              <th className="py-3.5 px-4">Reason</th>
-              <th className="py-3.5 px-3 text-center">Action</th>
+              <th className="py-2.5 px-3">Status</th>
+              <th className="py-2.5 px-3">Bank Tx ID</th>
+              <th className="py-2.5 px-3">Internal Tx ID</th>
+              <th className="py-2.5 px-3">Reference</th>
+              <th className="py-2.5 px-3 text-right">Bank Amt</th>
+              <th className="py-2.5 px-3 text-right">Internal Amt</th>
+              <th className="py-2.5 px-3">Date</th>
+              <th className="py-2.5 px-3">Confidence</th>
+              <th className="py-2.5 px-3">Reason</th>
+              <th className="py-2.5 px-2 text-center">Inspect</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60 text-slate-200">
+          <tbody className="divide-y divide-[#2A2F38] text-gray-200">
             {currentItems.map((item) => {
               const badge = getStatusBadgeConfig(item.status);
               const bankTx = item.bankTransaction;
@@ -64,12 +64,12 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({ items, onSelectRow }
                 <tr
                   key={item.id}
                   onClick={() => onSelectRow(item)}
-                  className="hover:bg-slate-800/50 transition-colors cursor-pointer group"
+                  className="hover:bg-[#1E2229]/60 transition-colors cursor-pointer group"
                 >
                   {/* Status Badge */}
-                  <td className="py-3 px-4 whitespace-nowrap">
+                  <td className="py-2.5 px-3 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badge.badgeClass}`}
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-semibold border ${badge.badgeClass}`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
                       {badge.label}
@@ -77,103 +77,87 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({ items, onSelectRow }
                   </td>
 
                   {/* Bank Transaction ID */}
-                  <td className="py-3 px-4 font-mono text-slate-300 whitespace-nowrap">
+                  <td className="py-2.5 px-3 font-mono text-gray-300 whitespace-nowrap">
                     {bankTx ? (
-                      <span className="bg-slate-800/80 px-2 py-0.5 rounded text-[11px] border border-slate-700/60 text-blue-300">
-                        {bankTx.rawTransactionId}
-                      </span>
+                      <span className="text-[11px] font-medium">{bankTx.rawTransactionId}</span>
                     ) : (
-                      <span className="text-slate-500 italic">None</span>
+                      <span className="text-gray-400 italic">None</span>
                     )}
                   </td>
 
                   {/* Internal Transaction ID */}
-                  <td className="py-3 px-4 font-mono text-slate-300 whitespace-nowrap">
+                  <td className="py-2.5 px-3 font-mono text-gray-300 whitespace-nowrap">
                     {internalTx ? (
-                      <span className="bg-slate-800/80 px-2 py-0.5 rounded text-[11px] border border-slate-700/60 text-purple-300">
-                        {internalTx.rawTransactionId}
-                      </span>
+                      <span className="text-[11px] font-medium">{internalTx.rawTransactionId}</span>
                     ) : (
-                      <span className="text-slate-500 italic">None</span>
+                      <span className="text-gray-400 italic">None</span>
                     )}
+                  </td>
+
+                  {/* Reference */}
+                  <td className="py-2.5 px-3 font-mono text-gray-300 max-w-[130px] truncate text-[11px]" title={primaryRef}>
+                    {primaryRef}
                   </td>
 
                   {/* Bank Amount */}
-                  <td className="py-3 px-4 whitespace-nowrap font-medium">
-                    {bankTx ? (
-                      <span className="text-slate-100">
-                        {formatCurrency(bankTx.normalizedAmount)}
-                      </span>
-                    ) : (
-                      <span className="text-slate-600">—</span>
-                    )}
+                  <td className="py-2.5 px-3 whitespace-nowrap font-mono font-medium text-right text-gray-100">
+                    {bankTx ? formatCurrency(bankTx.normalizedAmount) : <span className="text-gray-400">—</span>}
                   </td>
 
                   {/* Internal Amount */}
-                  <td className="py-3 px-4 whitespace-nowrap font-medium">
+                  <td className="py-2.5 px-3 whitespace-nowrap font-mono font-medium text-right">
                     {internalTx ? (
-                      <span
-                        className={
-                          item.status === 'AMOUNT_MISMATCH'
-                            ? 'text-orange-400 font-bold underline decoration-dotted'
-                            : 'text-slate-100'
-                        }
-                      >
+                      <span className={item.status === 'AMOUNT_MISMATCH' ? 'text-orange-400 font-bold' : 'text-gray-100'}>
                         {formatCurrency(internalTx.normalizedAmount)}
                       </span>
                     ) : (
-                      <span className="text-slate-600">—</span>
+                      <span className="text-gray-400">—</span>
                     )}
                   </td>
 
                   {/* Date */}
-                  <td className="py-3 px-4 text-slate-300 font-mono whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-gray-400 font-mono text-[11px] whitespace-nowrap">
                     {primaryDate}
                   </td>
 
-                  {/* Reference */}
-                  <td className="py-3 px-4 font-mono text-slate-300 max-w-[150px] truncate" title={primaryRef}>
-                    {primaryRef}
-                  </td>
-
                   {/* Confidence Score Bar */}
-                  <td className="py-3 px-4 whitespace-nowrap">
+                  <td className="py-2.5 px-3 whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      <div className="w-16 bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                      <div className="w-12 bg-[#111318] rounded-full h-1.5 overflow-hidden">
                         <div
                           className={`h-1.5 rounded-full ${
                             item.confidenceScore >= 90
-                              ? 'bg-emerald-400'
+                              ? 'bg-emerald-500'
                               : item.confidenceScore >= 60
-                              ? 'bg-amber-400'
+                              ? 'bg-amber-500'
                               : item.confidenceScore > 0
-                              ? 'bg-orange-400'
-                              : 'bg-slate-600'
+                              ? 'bg-orange-500'
+                              : 'bg-gray-600'
                           }`}
                           style={{ width: `${item.confidenceScore}%` }}
                         />
                       </div>
-                      <span className="font-mono text-[11px] text-slate-300 w-8">
+                      <span className="font-mono text-[11px] text-gray-300 font-medium w-7">
                         {item.confidenceScore}%
                       </span>
                     </div>
                   </td>
 
                   {/* Reason */}
-                  <td className="py-3 px-4 text-slate-300 max-w-[200px] truncate" title={item.reason}>
+                  <td className="py-2.5 px-3 text-gray-300 max-w-[160px] truncate text-[11px]" title={item.reason}>
                     {item.reason}
                   </td>
 
-                  {/* Action */}
-                  <td className="py-3 px-3 text-center whitespace-nowrap">
+                  {/* Inspect Action */}
+                  <td className="py-2.5 px-2 text-center whitespace-nowrap">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectRow(item);
                       }}
-                      className="p-1.5 rounded-lg bg-slate-800 text-slate-400 group-hover:text-emerald-400 group-hover:bg-slate-750 transition-colors"
-                      title="View Details"
+                      className="p-1 rounded text-gray-400 group-hover:text-white group-hover:bg-[#2A2F38] transition-colors"
+                      title="Inspect details"
                     >
                       <Eye className="w-3.5 h-3.5" />
                     </button>
@@ -186,25 +170,24 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({ items, onSelectRow }
       </div>
 
       {/* Pagination Footer */}
-      <div className="p-4 bg-slate-950/90 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div className="p-3 bg-[#111318] border-t border-[#2A2F38] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
         <div className="flex items-center gap-3">
           <span>
-            Showing <strong className="text-slate-200">{startIndex + 1}</strong> to{' '}
-            <strong className="text-slate-200">
+            Showing <strong className="text-gray-200 font-mono">{startIndex + 1}</strong>–
+            <strong className="text-gray-200 font-mono">
               {Math.min(startIndex + pageSize, items.length)}
-            </strong>{' '}
-            of <strong className="text-slate-200">{items.length}</strong> records
+            </strong> of <strong className="text-gray-200 font-mono">{items.length}</strong> records
           </span>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-500">Rows per page:</span>
+            <span className="text-gray-400">Rows:</span>
             <select
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="bg-slate-800 text-slate-200 rounded px-2 py-0.5 border border-slate-700 focus:outline-none cursor-pointer"
+              className="bg-[#181B21] text-gray-200 rounded px-1.5 py-0.5 border border-[#2A2F38] focus:outline-none cursor-pointer font-mono"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -218,19 +201,19 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({ items, onSelectRow }
           <button
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            className="p-1.5 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors"
+            className="p-1.5 rounded bg-[#181B21] text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#2A2F38] border border-[#2A2F38] transition-colors"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-3.5 h-3.5" />
           </button>
-          <span className="px-3 py-1 font-mono text-slate-200">
+          <span className="px-2.5 py-0.5 font-mono text-[11px] text-gray-300">
             Page {currentPage} of {totalPages}
           </span>
           <button
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className="p-1.5 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors"
+            className="p-1.5 rounded bg-[#181B21] text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#2A2F38] border border-[#2A2F38] transition-colors"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

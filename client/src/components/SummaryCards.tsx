@@ -2,13 +2,13 @@ import React from 'react';
 import {
   CheckCircle2,
   AlertTriangle,
+  AlertOctagon,
+  Layers,
+  ArrowRightLeft,
+  DollarSign,
   FileQuestion,
   FileMinus,
-  DollarSign,
-  Copy,
-  BarChart3,
-  TrendingUp,
-  Wallet
+  Copy
 } from 'lucide-react';
 import { ReconciliationSummary, StatusFilterOption } from '../types/reconciliation';
 import { formatCurrency } from '../utils/formatters';
@@ -24,150 +24,263 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
   activeFilter,
   onSelectFilter
 }) => {
-  const cards = [
+  const totalDiscrepancies =
+    summary.amountMismatch +
+    summary.missingInternal +
+    summary.missingBank +
+    summary.duplicates;
+
+  const matchRate =
+    summary.totalProcessed > 0
+      ? Math.round((summary.matched / summary.totalProcessed) * 100)
+      : 0;
+
+  const primaryCards = [
     {
       id: 'ALL' as StatusFilterOption,
-      title: 'Total Processed',
+      title: 'Total Records',
       count: summary.totalProcessed,
       subtitle: `${summary.totalBankTransactions} Bank / ${summary.totalInternalTransactions} Internal`,
-      icon: <BarChart3 className="w-5 h-5" />,
-      colorClass: 'text-slate-200 border-slate-700 bg-slate-900/60 hover:border-slate-500',
-      activeClass: 'ring-2 ring-slate-400 border-slate-400 bg-slate-850',
-      badgeBg: 'bg-slate-800 text-slate-300'
+      icon: Layers,
     },
     {
       id: 'MATCHED' as StatusFilterOption,
       title: 'Matched',
       count: summary.matched,
       subtitle: `${formatCurrency(summary.matchedVolume)} settled`,
-      icon: <CheckCircle2 className="w-5 h-5 text-emerald-400" />,
-      colorClass: 'text-emerald-400 border-emerald-900/50 bg-emerald-950/20 hover:border-emerald-700',
-      activeClass: 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-950/40',
-      badgeBg: 'bg-emerald-500/20 text-emerald-300'
+      icon: CheckCircle2,
+      accent: 'text-emerald-400',
+      activeBorder: 'border-emerald-600/60',
     },
     {
       id: 'REVIEW' as StatusFilterOption,
       title: 'Review Required',
       count: summary.review,
-      subtitle: 'Date or subtle variance',
-      icon: <AlertTriangle className="w-5 h-5 text-amber-400" />,
-      colorClass: 'text-amber-400 border-amber-900/50 bg-amber-950/20 hover:border-amber-700',
-      activeClass: 'ring-2 ring-amber-500 border-amber-500 bg-amber-950/40',
-      badgeBg: 'bg-amber-500/20 text-amber-300'
+      subtitle: 'Date or tolerance drift',
+      icon: AlertTriangle,
+      accent: 'text-amber-400',
+      activeBorder: 'border-amber-600/60',
     },
     {
+      id: 'DISCREPANCIES' as any,
+      title: 'Discrepancies',
+      count: totalDiscrepancies,
+      subtitle: `${formatCurrency(summary.discrepancyVolume)} at risk`,
+      icon: AlertOctagon,
+      accent: 'text-rose-400',
+      activeBorder: 'border-rose-600/60',
+    },
+  ];
+
+  const secondaryCategories = [
+    {
       id: 'AMOUNT_MISMATCH' as StatusFilterOption,
-      title: 'Amount Mismatch',
+      label: 'Amount Mismatch',
       count: summary.amountMismatch,
-      subtitle: 'Ref matched, amount differs',
-      icon: <DollarSign className="w-5 h-5 text-orange-400" />,
-      colorClass: 'text-orange-400 border-orange-900/50 bg-orange-950/20 hover:border-orange-700',
-      activeClass: 'ring-2 ring-orange-500 border-orange-500 bg-orange-950/40',
-      badgeBg: 'bg-orange-500/20 text-orange-300'
+      color: 'bg-orange-400',
+      textColor: 'text-orange-400',
+      bgPill: 'bg-orange-950/30 border-orange-800/40',
     },
     {
       id: 'MISSING_INTERNAL' as StatusFilterOption,
-      title: 'Missing Internal',
+      label: 'Missing Internal',
       count: summary.missingInternal,
-      subtitle: 'In Bank, not in Ledger',
-      icon: <FileQuestion className="w-5 h-5 text-rose-400" />,
-      colorClass: 'text-rose-400 border-rose-900/50 bg-rose-950/20 hover:border-rose-700',
-      activeClass: 'ring-2 ring-rose-500 border-rose-500 bg-rose-950/40',
-      badgeBg: 'bg-rose-500/20 text-rose-300'
+      color: 'bg-rose-400',
+      textColor: 'text-rose-400',
+      bgPill: 'bg-rose-950/30 border-rose-800/40',
     },
     {
       id: 'MISSING_BANK' as StatusFilterOption,
-      title: 'Missing Bank',
+      label: 'Missing Bank',
       count: summary.missingBank,
-      subtitle: 'In Ledger, not in Bank',
-      icon: <FileMinus className="w-5 h-5 text-red-400" />,
-      colorClass: 'text-red-400 border-red-900/50 bg-red-950/20 hover:border-red-700',
-      activeClass: 'ring-2 ring-red-500 border-red-500 bg-red-950/40',
-      badgeBg: 'bg-red-500/20 text-red-300'
+      color: 'bg-rose-500',
+      textColor: 'text-rose-400',
+      bgPill: 'bg-rose-950/30 border-rose-800/40',
     },
     {
       id: 'DUPLICATE' as StatusFilterOption,
-      title: 'Duplicates',
+      label: 'Duplicates',
       count: summary.duplicates,
-      subtitle: 'Duplicate entries found',
-      icon: <Copy className="w-5 h-5 text-purple-400" />,
-      colorClass: 'text-purple-400 border-purple-900/50 bg-purple-950/20 hover:border-purple-700',
-      activeClass: 'ring-2 ring-purple-500 border-purple-500 bg-purple-950/40',
-      badgeBg: 'bg-purple-500/20 text-purple-300'
-    }
+      color: 'bg-purple-400',
+      textColor: 'text-purple-400',
+      bgPill: 'bg-purple-950/30 border-purple-800/40',
+    },
   ];
 
-  const matchRate = summary.totalProcessed > 0
-    ? Math.round((summary.matched / summary.totalProcessed) * 100)
-    : 0;
+  const total = summary.totalProcessed || 1;
 
   return (
     <div className="space-y-4">
-      {/* Financial Health Overview Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900/80 p-4 rounded-2xl border border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="p-3 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
-            <Wallet className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs text-slate-400">Total Bank Volume</p>
-            <p className="text-base font-bold text-slate-100">{formatCurrency(summary.totalBankVolume)}</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="p-3 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
-            <TrendingUp className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs text-slate-400">Total Internal Volume</p>
-            <p className="text-base font-bold text-slate-100">{formatCurrency(summary.totalInternalVolume)}</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div className="flex-1">
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-400">Reconciliation Match Rate</span>
-              <span className="font-semibold text-emerald-400">{matchRate}%</span>
-            </div>
-            <div className="w-full bg-slate-800 rounded-full h-2 mt-1.5 overflow-hidden">
-              <div
-                className="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 rounded-full transition-all duration-500"
-                style={{ width: `${matchRate}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Metric Cards Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
-        {cards.map((card) => {
+      {/* 1. Primary Metrics Row (4 Cards) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {primaryCards.map((card) => {
           const isSelected = activeFilter === card.id;
+          const Icon = card.icon;
+
           return (
             <button
-              key={card.id}
-              onClick={() => onSelectFilter(card.id)}
-              className={`p-3.5 rounded-xl border text-left transition-all duration-150 relative cursor-pointer ${
-                isSelected ? card.activeClass : card.colorClass
+              key={card.title}
+              onClick={() => {
+                if (card.id === 'DISCREPANCIES') {
+                  onSelectFilter('AMOUNT_MISMATCH');
+                } else {
+                  onSelectFilter(card.id);
+                }
+              }}
+              className={`p-4 rounded-lg border text-left transition-colors bg-[#181B21] cursor-pointer ${
+                isSelected
+                  ? card.activeBorder || 'border-gray-400 ring-1 ring-gray-400'
+                  : 'border-[#2A2F38] hover:border-[#3B4252]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <div className="p-1.5 rounded-lg bg-slate-800/80">{card.icon}</div>
-                <span className={`text-xs px-1.5 py-0.5 rounded font-mono font-medium ${card.badgeBg}`}>
-                  {card.count}
-                </span>
+                <span className="text-xs font-medium text-gray-400">{card.title}</span>
+                <Icon className={`w-4 h-4 ${card.accent || 'text-gray-400'}`} />
               </div>
-              <p className="text-xs font-medium text-slate-300 truncate">{card.title}</p>
-              <p className="text-xl font-bold text-white tracking-tight mt-0.5">{card.count}</p>
-              <p className="text-[10px] text-slate-400 truncate mt-1">{card.subtitle}</p>
+              <p className="text-2xl font-bold font-mono text-[#F3F4F6] tracking-tight">{card.count}</p>
+              <p className="text-[11px] text-gray-400 truncate mt-1">{card.subtitle}</p>
             </button>
           );
         })}
+      </div>
+
+      {/* 2. Unified Financial Summary & Status Distribution Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Financial Reconciliation Summary (7 cols) */}
+        <div className="lg:col-span-7 bg-[#181B21] p-4 rounded-lg border border-[#2A2F38] flex flex-col justify-between space-y-4">
+          <div className="flex items-center justify-between border-b border-[#2A2F38] pb-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+              Financial Reconciliation Summary
+            </h3>
+            <span className="text-xs font-mono font-medium text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-800/40">
+              {matchRate}% Match Rate
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <p className="text-gray-400 text-[11px]">Bank Volume</p>
+              <p className="font-mono font-bold text-[#F3F4F6] text-sm mt-0.5">
+                {formatCurrency(summary.totalBankVolume)}
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-400 text-[11px]">Internal Volume</p>
+              <p className="font-mono font-bold text-[#F3F4F6] text-sm mt-0.5">
+                {formatCurrency(summary.totalInternalVolume)}
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-400 text-[11px]">Settled Volume</p>
+              <p className="font-mono font-bold text-emerald-400 text-sm mt-0.5">
+                {formatCurrency(summary.matchedVolume)}
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-400 text-[11px]">Unmatched / At-Risk</p>
+              <p className="font-mono font-bold text-rose-400 text-sm mt-0.5">
+                {formatCurrency(summary.discrepancyVolume)}
+              </p>
+            </div>
+          </div>
+
+          <div className="w-full bg-[#111318] rounded h-1.5 overflow-hidden">
+            <div
+              className="bg-emerald-500 h-1.5 rounded transition-all duration-500"
+              style={{ width: `${matchRate}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Status Distribution & Secondary Discrepancy Breakdown (5 cols) */}
+        <div className="lg:col-span-5 bg-[#181B21] p-4 rounded-lg border border-[#2A2F38] flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between border-b border-[#2A2F38] pb-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+              Discrepancy Breakdown
+            </h3>
+            <span className="text-xs font-mono text-gray-400">
+              {totalDiscrepancies} Exceptions
+            </span>
+          </div>
+
+          {/* Stacked distribution bar */}
+          <div className="h-2.5 w-full bg-[#111318] rounded flex overflow-hidden border border-[#2A2F38]">
+            {summary.matched > 0 && (
+              <div
+                style={{ width: `${(summary.matched / total) * 100}%` }}
+                className="bg-emerald-600 transition-all cursor-pointer"
+                onClick={() => onSelectFilter('MATCHED')}
+                title={`Matched: ${summary.matched}`}
+              />
+            )}
+            {summary.review > 0 && (
+              <div
+                style={{ width: `${(summary.review / total) * 100}%` }}
+                className="bg-amber-500 transition-all cursor-pointer"
+                onClick={() => onSelectFilter('REVIEW')}
+                title={`Review Required: ${summary.review}`}
+              />
+            )}
+            {summary.amountMismatch > 0 && (
+              <div
+                style={{ width: `${(summary.amountMismatch / total) * 100}%` }}
+                className="bg-orange-500 transition-all cursor-pointer"
+                onClick={() => onSelectFilter('AMOUNT_MISMATCH')}
+                title={`Amount Mismatch: ${summary.amountMismatch}`}
+              />
+            )}
+            {summary.missingInternal > 0 && (
+              <div
+                style={{ width: `${(summary.missingInternal / total) * 100}%` }}
+                className="bg-rose-500 transition-all cursor-pointer"
+                onClick={() => onSelectFilter('MISSING_INTERNAL')}
+                title={`Missing Internal: ${summary.missingInternal}`}
+              />
+            )}
+            {summary.missingBank > 0 && (
+              <div
+                style={{ width: `${(summary.missingBank / total) * 100}%` }}
+                className="bg-red-600 transition-all cursor-pointer"
+                onClick={() => onSelectFilter('MISSING_BANK')}
+                title={`Missing Bank: ${summary.missingBank}`}
+              />
+            )}
+            {summary.duplicates > 0 && (
+              <div
+                style={{ width: `${(summary.duplicates / total) * 100}%` }}
+                className="bg-purple-500 transition-all cursor-pointer"
+                onClick={() => onSelectFilter('DUPLICATE')}
+                title={`Duplicates: ${summary.duplicates}`}
+              />
+            )}
+          </div>
+
+          {/* Secondary Filter Buttons */}
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            {secondaryCategories.map((cat) => {
+              const isSelected = activeFilter === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => onSelectFilter(cat.id)}
+                  className={`px-2 py-1 rounded text-left flex items-center justify-between border transition-colors ${
+                    isSelected
+                      ? 'border-gray-400 bg-[#1E2229] text-white font-medium'
+                      : 'border-[#2A2F38] bg-[#111318] text-gray-300 hover:border-[#3B4252]'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 overflow-hidden">
+                    <span className={`w-1.5 h-1.5 rounded-full ${cat.color} flex-shrink-0`} />
+                    <span className="truncate text-[11px]">{cat.label}</span>
+                  </div>
+                  <span className="font-mono text-[11px] text-gray-400 font-semibold ml-1">
+                    {cat.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );
